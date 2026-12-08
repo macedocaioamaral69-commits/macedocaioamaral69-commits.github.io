@@ -293,7 +293,7 @@
       @media (prefers-reduced-motion: reduce){ .bottom-carousel{ scroll-behavior:auto; } }
 
       /* ---------- WhatsApp flutuante ---------- */
-      .wa-float{ position:fixed; right:18px; top:max(18px, env(safe-area-inset-top, 0px)); z-index:90; width:58px; height:58px; min-height:58px; border-radius:50%; background:#25d366; color:#fff; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14); transition:transform .15s ease, box-shadow .2s ease; }
+      .wa-float{ position:fixed; right:18px; bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index:90; width:58px; height:58px; min-height:58px; border-radius:50%; background:#25d366; color:#fff; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14); transition:transform .15s ease, box-shadow .2s ease; }
       .wa-float:hover{ transform:translateY(-2px) scale(1.04); box-shadow:0 16px 34px rgba(0,0,0,.6), 0 0 22px rgba(37,211,102,.45); }
       .wa-float:active{ transform:scale(.96); }
       .wa-float svg{ width:30px; height:30px; }
