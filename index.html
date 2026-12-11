@@ -1472,6 +1472,74 @@
           lbDl.href = it.full;
           lbDl.setAttribute("download", fileName(it.full));
         }
+        /* ---------- download da foto: folha de compartilhar nativa ----------
+           Em navegadores in-app (WhatsApp/Instagram/Muse, todos WKWebView) o
+           atributo `download` é ignorado e o toque só abre a imagem. Por isso
+           o botão baixa o arquivo e abre a folha de compartilhar do sistema,
+           que deixa salvar em Arquivos/Fotos. Sem share de arquivos, cai para
+           o download clássico. Se nem o fetch funcionar, volta ao
+           comportamento antigo (abrir a imagem). O href e o atributo download
+           continuam no botão como alternativa sem JavaScript. */
+        var lbDlLabel = lbDl.querySelector("span");
+        var lbDlBusy = false;
+        var lbDlStage = "";
+        function lbDlSetLabel(key){
+          if (lbDlLabel && window.pkStr) lbDlLabel.textContent = window.pkStr(key);
+        }
+        function lbDlRestore(){
+          lbDlBusy = false;
+          lbDl.removeAttribute("aria-busy");
+          lbDlSetLabel("lbDownload");
+        }
+        lbDl.addEventListener("click", function(e){
+          var url = lbDl.getAttribute("href");
+          if (!url || url === "#" || lbDlBusy){ e.preventDefault(); return; }
+          if (!window.fetch || !window.Blob) return; /* sem fetch: segue o link normal */
+          e.preventDefault();
+          lbDlBusy = true;
+          lbDlStage = "fetch";
+          lbDl.setAttribute("aria-busy", "true");
+          lbDlSetLabel("lbDownloading");
+          var name = fileName(url);
+          fetch(url).then(function(res){
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.blob();
+          }).then(function(blob){
+            lbDlStage = "share";
+            var file = null;
+            if (typeof File !== "undefined"){
+              try { file = new File([blob], name, { type: blob.type || "application/octet-stream" }); } catch(err){ file = null; }
+            }
+            var canShareFiles = false;
+            if (file && navigator.share && navigator.canShare){
+              try { canShareFiles = navigator.canShare({ files: [file] }); } catch(err){ canShareFiles = false; }
+            }
+            if (canShareFiles){
+              return navigator.share({ files: [file] }).then(lbDlRestore);
+            }
+            var objUrl = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = objUrl;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function(){ URL.revokeObjectURL(objUrl); }, 1000);
+            lbDlRestore();
+          }).catch(function(err){
+            if (lbDlStage === "fetch"){
+              /* não conseguiu baixar: volta ao comportamento antigo */
+              lbDlRestore();
+              window.location.href = url;
+              return;
+            }
+            if (err && err.name === "AbortError"){ lbDlRestore(); return; } /* usuário cancelou */
+            lbDlSetLabel("lbDownloadError");
+            lbDlBusy = false;
+            lbDl.removeAttribute("aria-busy");
+            setTimeout(lbDlRestore, 2600);
+          });
+        });
         function openLb(btn){
           /* o visualizador passa só as fotos da grade clicada, uma por uma:
              quem toca numa foto de Momentos navega só pelos Momentos */
@@ -2393,6 +2461,16 @@
             pt: "Baixar esta foto em alta",
             en: "Download this photo in high resolution",
             es: "Descargar esta foto en alta resolución"
+          },
+          lbDownloading: {
+            pt: "Baixando…",
+            en: "Downloading…",
+            es: "Descargando…"
+          },
+          lbDownloadError: {
+            pt: "Não foi possível baixar — toque novamente",
+            en: "Couldn't download — tap again",
+            es: "No se pudo descargar — toca de nuevo"
           }
         };
         var currentLang = "pt";
