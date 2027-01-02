@@ -3048,6 +3048,9 @@
 .nd-body h3{margin:0 0 2px;font-size:16px;white-space:nowrap}
 .nd-body p{margin:0;color:#bbb;font-size:14px}
 .nd-stub{border-left:2px dashed #444;padding:10px 14px;display:flex;align-items:center;gap:8px;font-weight:800;color:#fff;background:#7c3aed;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.nd-ticket.past{opacity:.42;pointer-events:none}
+.nd-ticket.past .nd-body h3,.nd-ticket.past .nd-body p,.nd-ticket.past .nd-date{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#7c3aed}
+.nd-ticket.past .nd-stub{display:none}
 </style>
     <script>
       /* Uma página só, dois links: o do contratante (normal, só visualização)
@@ -3105,7 +3108,7 @@
 
       <!-- 01 — MÚSICA / CARROSSEL: SET + PLAYLIST -->
       <section id="next-dates"><div class="wrap"><div class="sec-head"><h2>Next Dates</h2></div>
-<a class="nd-ticket" href="https://wa.me/5514997084708" target="_blank" rel="noopener">
+<a class="nd-ticket" data-date="2027-01-01" href="https://wa.me/5514997084708" target="_blank" rel="noopener">
 <span class="nd-date"><span class="d">01</span>JAN 2027</span>
 <span class="nd-body"><h3>Réveill’ON — Castel Eventos</h3><p>Marília-SP</p></span>
 <span class="nd-stub">TICKETS <span aria-hidden="true">→</span></span></a>
@@ -4823,13 +4826,11 @@
     </script>
 
     <script>
-      /* Next Dates: data que já passou risca sozinha, igual aos outros kits */
+      /* Next Dates: data que já passou risca sozinha e esconde o Tickets, igual aos kits do Guigo e do Guillow. Dia do evento ainda vale; risca a partir do dia seguinte, no fuso America/Sao_Paulo. */
       (function(){
-        var now = new Date(); now.setHours(0,0,0,0);
-        document.querySelectorAll(".date-row[data-date]").forEach(function(row){
-          var parts = row.getAttribute("data-date").split("-");
-          var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
-          if (d < now) row.classList.add("past");
+        var today = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        document.querySelectorAll(".nd-ticket[data-date], .date-row[data-date]").forEach(function(row){
+          if (row.getAttribute("data-date") < today) row.classList.add("past");
         });
       })();
     </script>
